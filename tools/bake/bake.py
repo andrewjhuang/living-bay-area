@@ -640,7 +640,9 @@ if __name__ == '__main__':
     fr = sorted({(math.floor(x / 4), math.floor(y / 4)) for x, y in rng}); jobs += [('f', *t) for t in fr]
     jobs.sort(key=lambda j: (abs(j[1]) + abs(j[2])) * (4 if j[0] == 'f' else 1))
     man = {'g': [], 'f': [], 'b': [], 'm': [], 'l': [], 't': []}; far = collections.defaultdict(list); tot = collections.Counter()
-    ncpu = min(16, max(4, (os.cpu_count() or 8) - 1))
+    # BAKE_WORKERS sets how many tiles are built at once. Each worker holds its own copy of the buildings, so a large
+    # area on a machine with little memory bakes with fewer workers, more slowly.
+    ncpu = int(os.environ.get('BAKE_WORKERS') or 0) or min(16, max(4, (os.cpu_count() or 8) - 1))
     with Pool(ncpu) as p:
         for c, (k, r) in enumerate(p.imap_unordered(run, jobs, chunksize=2)):
             if c % 500 == 0: log(c, '/', len(jobs), dict(tot))
