@@ -1,0 +1,198 @@
+{
+  "v": 1,
+  "id": "bay-area",
+  "name": "Bay Area",
+  "title": "Living Bay Area",
+  "region": "San Francisco Bay Area",
+  "description": "A miniature San Francisco Bay, from Ocean Beach to San Jose, that runs on open data.",
+  "tz": "America/Los_Angeles",
+  "center": {
+    "lat": 37.788,
+    "lon": -122.4
+  },
+  "bounds": {
+    "south": 37.22,
+    "west": -122.53,
+    "north": 37.95,
+    "east": -121.75
+  },
+  "air": {
+    "lat": 37.6,
+    "lon": -122.15,
+    "nm": 50
+  },
+  "airport": {
+    "icao": "KSFO",
+    "iata": "SFO",
+    "name": "San Francisco",
+    "lat": 37.6198,
+    "lon": -122.3748,
+    "groundM": 4,
+    "geoidM": 0,
+    "runways": [
+      [
+        "10L",
+        37.628742,
+        -122.39341,
+        "28R",
+        37.613538,
+        -122.35716
+      ],
+      [
+        "10R",
+        37.626298,
+        -122.393124,
+        "28L",
+        37.61172,
+        -122.358367
+      ],
+      [
+        "1L",
+        37.607898,
+        -122.38295,
+        "19R",
+        37.626476,
+        -122.37063
+      ],
+      [
+        "1R",
+        37.606333,
+        -122.381061,
+        "19L",
+        37.627346,
+        -122.367124
+      ]
+    ]
+  },
+  "view": {
+    "open": {
+      "x": 0,
+      "z": -220,
+      "dist": 6000,
+      "az": 20,
+      "tilt": 32
+    },
+    "openPhone": {
+      "x": 0,
+      "z": -220,
+      "dist": 7800,
+      "az": 20,
+      "tilt": 32
+    }
+  },
+  "places": [
+    [
+      "Downtown San Francisco",
+      {
+        "x": 0,
+        "z": -220,
+        "dist": 5000,
+        "az": 20,
+        "tilt": 38
+      }
+    ],
+    [
+      "Golden Gate",
+      {
+        "x": -6890,
+        "z": -3550,
+        "dist": 4500,
+        "az": 330,
+        "tilt": 30
+      }
+    ],
+    [
+      "Bay Bridge",
+      {
+        "x": 1950,
+        "z": -1150,
+        "dist": 5000,
+        "az": 60,
+        "tilt": 30
+      }
+    ],
+    [
+      "Downtown Oakland",
+      {
+        "x": 11330,
+        "z": -1820,
+        "dist": 4000,
+        "az": 300,
+        "tilt": 36
+      }
+    ],
+    [
+      "Berkeley",
+      {
+        "x": 11200,
+        "z": -9300,
+        "dist": 4000,
+        "az": 300,
+        "tilt": 36
+      }
+    ],
+    [
+      "SFO",
+      {
+        "x": 2220,
+        "z": 18700,
+        "dist": 5000,
+        "az": 20,
+        "tilt": 40
+      }
+    ],
+    [
+      "Stanford and Palo Alto",
+      {
+        "x": 20260,
+        "z": 40090,
+        "dist": 4500,
+        "az": 330,
+        "tilt": 36
+      }
+    ],
+    [
+      "Downtown San Jose",
+      {
+        "x": 45190,
+        "z": 50020,
+        "dist": 4500,
+        "az": 330,
+        "tilt": 36
+      }
+    ],
+    [
+      "Whole Bay",
+      {
+        "x": 22870,
+        "z": 22570,
+        "dist": 130000,
+        "az": 0,
+        "tilt": 60
+      }
+    ]
+  ],
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions."
+  },
+  "by": {
+    "name": "Andrew Huang",
+    "url": "https://mapping-portfolio.vercel.app"
+  },
+  "labels": {
+    "water": [
+      [
+        "San Francisco Bay",
+        8800,
+        9790,
+        40
+      ],
+      [
+        "Pacific Ocean",
+        -11440,
+        4230,
+        60
+      ]
+    ]
+  }
+}

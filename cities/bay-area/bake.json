@@ -1,0 +1,6 @@
+{
+  "osm": "https://download.geofabrik.de/north-america/us/california/norcal/norcal-latest.osm.pbf",
+  "gtfs": [
+    "https://www.bart.gov/dev/schedules/google_transit.zip"
+  ]
+}
