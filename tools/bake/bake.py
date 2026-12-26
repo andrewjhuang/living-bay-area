@@ -424,6 +424,8 @@ def style(hood, h, area, cls, sub, rnd):
 
 # Named landmarks get their own materials (tints: 3 white steeple or tower, 9 white structure): bake.json "landmarks"
 LANDMARKS = [(re.compile(p, re.I), sty, tint) for p, sty, tint in BAKE.get('landmarks', [])]
+# bake.json "floors": [[regex on the building's name, floors]], for buildings the data gets wrong and someone local knows
+FLOORS = [(re.compile(p, re.I), float(f)) for p, f in BAKE.get('floors', [])]
 def landmark(nm):
     for rx, sty, tint in LANDMARKS:
         if rx.search(nm or ''): return sty, tint
@@ -546,6 +548,8 @@ def building_tile(tx, ty):
             elif BAREA[k] < 45: h = 3.4
             elif BAREA[k] < 240: h = 6.8 + rnd01(x, n) * 2.2
             else: h = 8.0
+        for rx, f in FLOORS:
+            if nm and rx.search(nm): h = f * 3.2 + 1.2; break
         h = float(np.clip(h, 2.6, 120)); r = rnd01(x, n)
         lm = landmark(nm)
         for p in polys(g):
