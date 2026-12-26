@@ -101,8 +101,11 @@ def lanes(s, d):
     try: return max(1, min(6, int(float(s.split(';')[0]))))
     except Exception: return d
 ROADS = []
-for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']:
+# bake.json "carFree": a regular expression on road names that are closed to cars though OpenStreetMap does not say so
+CARFREE = re.compile(BAKE['carFree'], re.I) if BAKE.get('carFree') else None
+for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit, *more in L['road']:
     if tn: continue
+    nocar = bool(more and more[0]) or bool(CARFREE and name and CARFREE.search(name))
     one = ow in ('yes', '1', '-1')
     d = 1 if link else (DEFL[c] if (not one or c in (0,)) else max(1, DEFL[c] - (1 if c > 3 else 0)))
     n = lanes(ln, d); w = n * WIDTH[c]
@@ -114,6 +117,7 @@ for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']
     if c == 7: w = 5.0
     mat = {0: 'highway', 1: 'highway', 2: 'avenue', 3: 'avenue', 4: 'street', 5: 'street', 6: 'service', 7: 'plaza', 8: 'footpath', 9: 'footpath'}[c]
     if hw == 'busway': mat = 'busway'
+    if nocar and c in (2, 3, 4, 5): mat = 'service'  # drawn as a lane, without simulated traffic
     try: lyr = int(float(ly))
     except Exception: lyr = 0
     if hw == 'footway' and g.length < 4: continue
@@ -497,11 +501,13 @@ def building_tile(tx, ty):
         o = obb(foot)
         if o is None: return
         c, a, b, ar = o
-        if foot.area / max(ar, 1) > 0.72 or foot.area < 350: v, i = extrude(Polygon(c), z0, top, 3)
+        yard = [r for r in foot.interiors if Polygon(r).area > 400]  # courtyards worth keeping from afar
+        if (foot.area / max(ar, 1) > 0.72 and not yard) or foot.area < 350: v, i = extrude(Polygon(c), z0, top, 3)
         else:
             s = foot.simplify(2.5)
             if not s.is_valid or s.geom_type != 'Polygon': s = Polygon(c)
-            v, i = extrude(Polygon(s.exterior), z0, top, 3)
+            keep = [r for r in s.interiors if Polygon(r).area > 400]
+            v, i = extrude(Polygon(s.exterior, keep), z0, top, 3)
         M.add(v, z0, sty, r, i, top, ox, on, tint); tall.append((v, z0, sty, r, i, top, foot.area, tint))
     def rec(x_0, n_0, x_1, n_1, z0, top, name):
         k = 0
@@ -524,8 +530,10 @@ def building_tile(tx, ty):
                 if fl_ and (osm_fl is None or fl_ > osm_fl): osm_fl = fl_
         nm = name or osm_nm or ''
         bcls = cls or osm_ty or ''
-        h = float(hgt) if (hgt and hgt > 2) else osm_h
         floors = fl or osm_fl
+        h = float(hgt) if (hgt and hgt > 2) else osm_h
+        # a height under 2.4 m a floor is a bad record (Overture has 3.2 m for some four-storey buildings): trust the floors
+        if h is not None and floors and h < float(floors) * 2.4: h = None
         if h is None and floors: h = float(floors) * 3.2 + 1.2
         hood = hood_at(x, n)
         if h is None:

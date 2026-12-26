@@ -19,6 +19,13 @@ AREA = {('leisure','park'):'park',('leisure','garden'):'park',('leisure','golf_c
  ('aeroway','aerodrome'):'aerodrome',('aeroway','apron'):'apron',('place','square'):'plaza',('highway','pedestrian'):'plaza',('highway','footway'):'plaza',('area:highway','*'):None}
 POI = {'tourism':{'museum','attraction','gallery','viewpoint','hotel','artwork','zoo','aquarium','theme_park'},'amenity':{'theatre','library','university','college','hospital','place_of_worship','townhall','courthouse','concert_hall','arts_centre','cinema','marketplace','ferry_terminal','bus_station','school','fire_station','police','fountain','music_venue','stadium'},
  'leisure':{'stadium','park','marina','nature_reserve','garden','golf_course','sports_centre'},'historic':{'monument','memorial','castle','fort','ship','building','battlefield','abbey','ruins','tower'},'railway':{'station'},'man_made':{'lighthouse','bridge','tower','obelisk','windmill'},'aeroway':{'terminal','aerodrome'},'office':{'government'},'natural':{'peak','bay','cape','beach'}}
+def nocar(t):
+    """True where OpenStreetMap closes a road to cars: motor_vehicle, motorcar or vehicle no or private, or access no or
+    private with nothing letting cars back in. Simulated street cars stay off these."""
+    car = t.get('motor_vehicle') or t.get('motorcar') or t.get('vehicle')
+    if car in ('no', 'private'): return True
+    if car in ('yes', 'designated', 'destination', 'permissive', 'delivery'): return False
+    return t.get('access') in ('no', 'private')
 def inb(lon, lat): return W - PAD < lon < E + PAD and S - PAD < lat < N + PAD
 t0 = time.time(); n = 0
 fp = osmium.FileProcessor(pbf).with_locations().with_areas()
@@ -50,7 +57,7 @@ for o in fp:
         g = to_local(g)
         br = t.get('bridge') not in (None, 'no'); tn = t.get('tunnel') not in (None, 'no') ; ly = t.get('layer', '0')
         if hw in ROAD:
-            L['road'].append((g, ROAD[hw], hw.endswith('_link'), br, tn, ly, t.get('name', ''), t.get('lanes', ''), t.get('oneway', ''), t.get('service', ''), t.get('ref', ''), t.get('sidewalk', ''), hw, t.get('maxspeed', ''), t.get('lit', '')))
+            L['road'].append((g, ROAD[hw], hw.endswith('_link'), br, tn, ly, t.get('name', ''), t.get('lanes', ''), t.get('oneway', ''), t.get('service', ''), t.get('ref', ''), t.get('sidewalk', ''), hw, t.get('maxspeed', ''), t.get('lit', ''), nocar(t)))
         elif rw in ('rail', 'subway', 'light_rail', 'tram', 'narrow_gauge'):
             L['rail'].append((g, rw, br, tn, ly, t.get('name', ''), t.get('service', ''), t.get('usage', '')))
         elif ww in ('river', 'stream', 'canal'): L['waterway'].append((g, ww, t.get('name', ''), tn))
