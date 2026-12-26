@@ -22,4 +22,4 @@ NEW=; for k in r o past future years tours; do [ ! -f "$TILES/$k/meta.json" ] &&
 WAS=$(ssh "$H" "cd $D && docker compose ps -q app 2>/dev/null" || true)
 ssh "$H" "cd $D && docker compose $PROFILE up -d --build --remove-orphans && docker image prune -f >/dev/null"
 [ -z "$NEW" ] || { echo "sent the layers beside the tiles"; [ "$WAS" != "$(ssh "$H" "cd $D && docker compose ps -q app")" ] || ssh "$H" "cd $D && docker compose restart app"; }
-echo "waiting for health"; ssh "$H" "cd $D && for i in \$(seq 1 24); do s=\$(docker inspect -f '{{.State.Health.Status}}' \$(docker compose ps -q app)); [ \"\$s\" = healthy ] && break; sleep 5; done; curl -fsS localhost:8787/api/health && echo"
+echo "waiting for health"; ssh "$H" "cd $D && for i in \$(seq 1 24); do s=\$(docker inspect -f '{{.State.Health.Status}}' \$(docker compose ps -q app)); [ \"\$s\" = healthy ] && break; sleep 5; done; p=\$(sed -n 's/^APP_PORT=//p' .env); curl -fsS localhost:\${p:-8787}/api/health && echo"

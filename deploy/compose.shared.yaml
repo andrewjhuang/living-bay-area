@@ -1,0 +1,19 @@
+# Several cities on one server behind one Caddy. Each city's .env sets
+#   COMPOSE_FILE=compose.yaml:deploy/compose.shared.yaml
+# and every city but the first sets APP_PORT to a free port and deploys with no Caddy of its own (push.sh ... none).
+# The apps share the docker network living-web, each reachable there by its COMPOSE_PROJECT_NAME. The Caddy that holds
+# ports 80 and 443 reads one site file per extra city from /opt/living-sites.
+services:
+  app:
+    networks:
+      default: {}
+      living-web: { aliases: ["${COMPOSE_PROJECT_NAME}"] }
+  caddy:
+    # every app is named app on the shared network too, so this Caddy calls its own city by the project name
+    environment: { UPSTREAM: "${COMPOSE_PROJECT_NAME}" }
+    networks: [default, living-web]
+    volumes:
+      - /opt/living-sites:/etc/caddy/sites:ro
+
+networks:
+  living-web: { external: true }

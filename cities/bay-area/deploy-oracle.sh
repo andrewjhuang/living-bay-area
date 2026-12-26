@@ -22,6 +22,10 @@ if [ "$FIRST" = first ]; then
     command -v netfilter-persistent >/dev/null && sudo netfilter-persistent save >/dev/null 2>&1 || true'
 fi
 
+# The Bay Area's Caddy holds ports 80 and 443 for every city on this server (deploy/compose.shared.yaml).
+ssh "$H" 'docker network inspect living-web >/dev/null 2>&1 || docker network create living-web >/dev/null
+  [ -d /opt/living-sites ] || { sudo mkdir -p /opt/living-sites && sudo chown "$(id -u):$(id -g)" /opt/living-sites; }'
+
 # The server's settings. push.sh copies .env from here, so the local one is set aside and put back afterward.
 [ ! -f .env ] || cp .env .env.local-backup
 trap '[ -f .env.local-backup ] && mv .env.local-backup .env' EXIT
@@ -31,6 +35,7 @@ COMPOSE_PROJECT_NAME=living-bay-area
 PUBLIC_URL=https://$SITE
 SITE=$SITE
 TRUST_PROXY=proxy
+COMPOSE_FILE=compose.yaml:deploy/compose.shared.yaml
 EOF
 # API keys in the local .env go along (511.org's, for transit), never into git
 [ ! -f .env.local-backup ] || grep -E '^API_[A-Z0-9_]+=' .env.local-backup >> .env || true

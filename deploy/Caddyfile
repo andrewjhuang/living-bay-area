@@ -1,6 +1,9 @@
 # Used only with the caddy profile (no Cloudflare). Set SITE in .env and TRUST_PROXY=proxy.
 {$SITE} {
-	reverse_proxy app:8787 {
+	reverse_proxy {$UPSTREAM:app}:8787 {
 		flush_interval -1
 	}
 }
+
+# Other cities on the same server add their own site files here (deploy/compose.shared.yaml mounts the folder).
+import /etc/caddy/sites/*.caddy
