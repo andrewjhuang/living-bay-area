@@ -49,8 +49,10 @@ DEFAULT = dict(lightrail='#2a9d5c', subway='#d1495b', commuter='#7a5ea8')
 def load_gtfs(zip_path):
     if not os.path.exists(zip_path): return
     z = zipfile.ZipFile(zip_path)
-    if 'shapes.txt' not in z.namelist(): print('no shapes.txt in', zip_path, flush=True); return
-    rd = lambda f: csv.DictReader(io.TextIOWrapper(z.open(f), 'utf-8-sig'))
+    # some agencies (AC Transit) put the files in a folder inside the zip
+    at = {n.rsplit('/', 1)[-1]: n for n in z.namelist() if not n.endswith('/')}
+    if 'shapes.txt' not in at: print('no shapes.txt in', zip_path, flush=True); return
+    rd = lambda f: csv.DictReader(io.TextIOWrapper(z.open(at[f]), 'utf-8-sig'))
     routes = {r['route_id']: r for r in rd('routes.txt')}
     # pick up to 2 representative shapes per (route_short_name, direction_id)
     by_rd = collections.defaultdict(collections.Counter)

@@ -2,7 +2,11 @@
   "osm": "https://download.geofabrik.de/north-america/us/california/norcal/norcal-latest.osm.pbf",
   "gtfs": [
     "https://www.bart.gov/dev/schedules/google_transit.zip",
-    "https://transportation-forms.stanford.edu/google/google_transit.zip"
+    "https://transportation-forms.stanford.edu/google/google_transit.zip",
+    "https://data.trilliumtransit.com/gtfs/caltrain-ca-us/caltrain-ca-us.zip",
+    "https://gtfs.vta.org/gtfs_vta.zip",
+    "https://opendata.actransit.org/dataset/d564998d-ed9a-4f32-8838-99737c4a66fc/resource/fdc5341f-6afa-4df0-9cab-3505f7f6d3fb/download/aug2026.zip",
+    "https://muni-gtfs.apps.sfmta.com/data/muni_gtfs-current.zip"
   ],
   "carFree": " Mall$",
   "floors": [
