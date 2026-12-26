@@ -20,7 +20,31 @@
       "at": "2026-12-26",
       "result": "HTTP 200, 141 kB of protobuf, 1,482 vehicles across the region; Muni, VTA, AC Transit and Caltrain routes match the baked lines. Dumbarton Express runs weekdays only and was not in the Saturday feed"
     },
-    "limitations": "BART publishes no vehicle positions, so BART trains are not shown. Positions refresh about once a minute. Route names come from the baked lines, so buses are labeled by route number.",
+    "limitations": "BART publishes no vehicle positions; its trains come from bart-schedule instead. Positions refresh about once a minute. Route names come from the baked lines, so buses are labeled by route number.",
     "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+  },
+  {
+    "id": "bart-schedule",
+    "name": "BART trains, placed by timetable and live delays",
+    "provider": "Bay Area Rapid Transit",
+    "category": "transit",
+    "docs": "https://www.bart.gov/schedules/developers/gtfs-realtime",
+    "endpoint": "https://api.bart.gov/gtfsrt/tripupdate.aspx",
+    "dataType": "GTFS timetable and GTFS-realtime trip updates",
+    "coverage": "The BART system",
+    "auth": "none",
+    "pricing": "free",
+    "rateLimit": "not published; trip updates read every 30 s, the timetable once a day",
+    "updateFrequency": "trip updates about every 30 s",
+    "observedLatency": null,
+    "license": "BART developer license agreement (re-read before going public)",
+    "class": "live",
+    "status": "integrated",
+    "tested": {
+      "at": "2026-12-26",
+      "result": "Trip updates HTTP 200, 32 kB, 70 trips with a delay; 60 of them match the timetable's trip ids"
+    },
+    "limitations": "BART publishes no train positions. A train is drawn where its timetable puts it, moved back by its reported delay (estimated); trips BART reports nothing for are drawn on time (scheduled). Early running reads as on time.",
+    "adapter": "cities/bay-area/adapters/transit/bart.ts"
   }
 ]

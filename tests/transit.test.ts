@@ -22,3 +22,27 @@ describe('transit feeds', () => {
     expect(lineFor(lines, undefined, '12')).toBeUndefined();
   });
 });
+
+describe('trip delays', () => {
+  // protobuf by hand: FeedMessage{entity(2){trip_update(3){trip(1){trip_id(1)}, stop_time_update(2){arrival(2){delay(1)}}}}}
+  const len = (b: number[]) => [b.length, ...b];
+  const field = (no: number, b: number[]) => [(no << 3) | 2, ...len(b)];
+  const varint = (no: number, v: number) => { const o = [no << 3]; do { let x = v & 127; v = Math.floor(v / 128); if (v) x |= 128; o.push(x); } while (v); return o; };
+  const id = [...Buffer.from('T1')];
+  const tu = [...field(1, field(1, id)), ...field(2, field(2, varint(1, 171)))];
+  const feed = Buffer.from(field(2, field(3, tu)));
+  it('reads the delay at the next stop', async () => {
+    const { tripDelays } = await import('../server/src/adapters/transit/_gtfs.ts');
+    expect(tripDelays(feed).get('T1')).toBe(171);
+  });
+});
+
+describe('BART timetable', () => {
+  it('takes the dated timetable that covers today, not the plain link that has moved on', async () => {
+    const { timetableFor } = await import('../cities/bay-area/adapters/transit/bart.ts');
+    const page = '<a href="/dev/schedules/google_transit.zip">x</a><a href="/sites/default/files/2026-12/google_transit_20260810-20270108_v06.zip">y</a><a href="/sites/default/files/2026-12/google_transit_20270111-20270806_v01.zip">z</a>';
+    expect(timetableFor(page, '2026-12-26')).toBe('https://www.bart.gov/sites/default/files/2026-12/google_transit_20260810-20270108_v06.zip');
+    expect(timetableFor(page, '2027-02-01')).toBe('https://www.bart.gov/sites/default/files/2026-12/google_transit_20270111-20270806_v01.zip');
+    expect(timetableFor('', '2026-12-26')).toBe('https://www.bart.gov/dev/schedules/google_transit.zip');
+  });
+});

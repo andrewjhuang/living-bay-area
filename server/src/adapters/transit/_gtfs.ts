@@ -63,3 +63,21 @@ export function gtfsRoutes(zip: Buffer): Record<string, GtfsRoute> {
   for (const r of csv(f['routes.txt'] ?? '')) out[r.route_id] = { name: r.route_long_name || r.route_short_name, color: /^[0-9a-f]{6}$/i.test(r.route_color) ? '#' + r.route_color : undefined, short: r.route_short_name || undefined, type: r.route_type === '' || r.route_type == null ? undefined : +r.route_type };
   return out;
 }
+
+/** GTFS-realtime TripUpdates: each trip's delay in seconds at its next stop (the first stop_time_update that gives
+ * one), else the trip's own delay. Early runs read as on time: a negative varint is past what a double holds. */
+export function tripDelays(buf: Buffer): Map<string, number> {
+  const feed = pb(buf), out = new Map<string, number>();
+  const ok = (v: number | undefined) => (v == null ? undefined : v > 2 ** 53 ? 0 : v);
+  for (const e of feed.get(2) ?? []) {
+    if (!Buffer.isBuffer(e)) continue;
+    const tu = msg(pb(e), 3), id = str(msg(tu, 1), 1); if (!tu || !id) continue;
+    let d: number | undefined;
+    for (const s of tu.get(2) ?? []) {
+      if (!Buffer.isBuffer(s)) continue;
+      const u = pb(s); d = ok(num(msg(u, 2), 1)) ?? ok(num(msg(u, 3), 1)); if (d != null) break;
+    }
+    d ??= ok(num(tu, 5)); if (d != null) out.set(id, d);
+  }
+  return out;
+}
