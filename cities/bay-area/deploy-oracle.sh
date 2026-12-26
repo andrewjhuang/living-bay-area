@@ -32,6 +32,8 @@ PUBLIC_URL=https://$SITE
 SITE=$SITE
 TRUST_PROXY=proxy
 EOF
+# API keys in the local .env go along (511.org's, for transit), never into git
+[ ! -f .env.local-backup ] || grep -E '^API_[A-Z0-9_]+=' .env.local-backup >> .env || true
 CITY=bay-area DIR=$D sh deploy/push.sh "$H" caddy
 
 echo "checking https://$SITE"

@@ -54,6 +54,9 @@ def load_gtfs(zip_path):
     if 'shapes.txt' not in at: print('no shapes.txt in', zip_path, flush=True); return
     rd = lambda f: csv.DictReader(io.TextIOWrapper(z.open(at[f]), 'utf-8-sig'))
     routes = {r['route_id']: r for r in rd('routes.txt')}
+    # agency names, so a regional vehicle feed (511.org) can find each agency's own lines
+    ags = {r.get('agency_id', ''): r.get('agency_name', '') for r in rd('agency.txt')} if 'agency.txt' in at else {}
+    agency_of = lambda r: ags.get(r.get('agency_id', ''), next(iter(ags.values()), ''))
     # pick up to 2 representative shapes per (route_short_name, direction_id)
     by_rd = collections.defaultdict(collections.Counter)
     for t in rd('trips.txt'):
@@ -95,7 +98,7 @@ def load_gtfs(zip_path):
                     p = shapely.get_coordinates(shapely.line_interpolate_point(g, np.linspace(0, g.length, m)))
                     yy = ndimage.gaussian_filter1d(height(p[:, 0], p[:, 1]) + 0.4, 1.5, mode='nearest')
                     col = '#' + r['route_color'] if re.fullmatch(r'[0-9A-Fa-f]{6}', r.get('route_color') or '') else DEFAULT[mode]
-                    R = rail.setdefault(rid, dict(color=col, name=r.get('route_long_name') or r.get('route_short_name') or rid, type=mode, lines=[]))
+                    R = rail.setdefault(rid, dict(color=col, name=r.get('route_long_name') or r.get('route_short_name') or rid, short=r.get('route_short_name') or '', agency=agency_of(r), type=mode, lines=[]))
                     R['lines'].append([round(float(val), 1) for row in zip(p[:, 0], -p[:, 1], yy, np.zeros(len(p), int)) for val in row])
                 else:
                     coords = shapely.get_coordinates(g)

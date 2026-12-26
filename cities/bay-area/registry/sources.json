@@ -1,0 +1,26 @@
+[
+  {
+    "id": "transit-511",
+    "name": "Muni, VTA, AC Transit, Caltrain and Dumbarton Express vehicles, data provided by 511.org",
+    "provider": "511.org (Metropolitan Transportation Commission)",
+    "category": "transit",
+    "docs": "https://511.org/open-data/transit",
+    "endpoint": "https://api.511.org/transit/vehiclepositions?agency=RG",
+    "dataType": "GTFS-realtime vehicle positions, regional feed",
+    "coverage": "The nine Bay Area counties; Muni, VTA, AC Transit, Caltrain and Dumbarton Express are kept",
+    "auth": "free API token (API_511 in .env)",
+    "pricing": "free",
+    "rateLimit": "60 requests an hour per token by default; read every 62 s",
+    "updateFrequency": "about a minute here, set by the rate limit",
+    "observedLatency": null,
+    "license": "511 Data Disseminator Agreement (MTC): credit \"data provided by 511.org\" with a link to 511.org near the data; do not use 511 in the product's name (as read from the agreement; re-read before going public)",
+    "class": "live",
+    "status": "integrated",
+    "tested": {
+      "at": "2026-12-26",
+      "result": "HTTP 200, 141 kB of protobuf, 1,482 vehicles across the region; Muni, VTA, AC Transit and Caltrain routes match the baked lines. Dumbarton Express runs weekdays only and was not in the Saturday feed"
+    },
+    "limitations": "BART publishes no vehicle positions, so BART trains are not shown. Positions refresh about once a minute. Route names come from the baked lines, so buses are labeled by route number.",
+    "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+  }
+]

@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineAdapter } from '../../core/adapter.ts';
+import { tilesDir } from '../../core/load.ts';
 import { inBounds, type Entity, type EntityKind } from '../../../../shared/model.ts';
 import { CITY } from '../../../../shared/city.ts';
 import { gtfsRoutes, vehiclePositions, type GtfsRoute } from './_gtfs.ts';
@@ -22,30 +25,59 @@ export function kindOf(t: number | undefined): EntityKind {
   return 'bus';
 }
 
+/** `{NAME}` in a feed address, filled from the environment so a key stays out of city.json. */
+const KEYS = /\{([A-Z][A-Z0-9_]*)\}/g;
+export const keysIn = (...u: (string | undefined)[]) => [...new Set(u.flatMap((x) => [...(x ?? '').matchAll(KEYS)].map((m) => m[1])))];
+const fill = (u: string, key: (n: string) => string | undefined) => u.replace(KEYS, (_, n) => encodeURIComponent(key(n) ?? ''));
+
+export interface BakedLine { key: string; short: string; agency: string; type: string; name: string; color: string }
+/** The baked rail lines (shapes.json), for a regional feed without its own static GTFS. */
+export function bakedLines(shapes: { rail?: Record<string, any> }): BakedLine[] {
+  return Object.entries(shapes.rail ?? {}).map(([key, r]) => ({ key, short: r.short ?? '', agency: r.agency ?? '', type: r.type, name: r.name, color: r.color }));
+}
+/** The line a vehicle of `agency` (its name in agency.txt) reporting `route` rides: by route_id, then by short name. */
+export function lineFor(lines: BakedLine[], agency: string | undefined, route: string): BakedLine | undefined {
+  if (!agency) return undefined;
+  const mine = lines.filter((l) => l.agency === agency);
+  return mine.find((l) => l.key === route) ?? mine.find((l) => l.short === route);
+}
+const KIND: Record<string, EntityKind> = { subway: 'subway', lightrail: 'lightrail', commuter: 'commuter' };
+
 export default (CITY.transit ?? []).map((f) => {
-  const id = 'transit-' + f.id; let routes: { at: number; r: Record<string, GtfsRoute> } | undefined;
+  const id = 'transit-' + f.id, every = Math.max(15, f.everyS ?? 15) * 1e3, keys = keysIn(f.vehicles, f.gtfs);
+  let routes: { at: number; r: Record<string, GtfsRoute> } | undefined, lines: BakedLine[] | undefined;
   return defineAdapter({
     id,
-    intervalMs: 15e3,
-    staleAfterMs: 120e3,
+    intervalMs: every,
+    staleAfterMs: Math.max(120e3, every * 3),
+    requires: keys.length ? keys : undefined,
     async poll(ctx) {
-      const d = vehiclePositions(await ctx.buffer(f.vehicles, { timeoutMs: 12e3 })), now = Date.now();
+      const d = vehiclePositions(await ctx.buffer(fill(f.vehicles, ctx.secret), { timeoutMs: 12e3 })), now = Date.now();
       if (f.gtfs && (!routes || now - routes.at > 24 * 3600e3)) {
         // a failed download keeps yesterday's names and is tried again in an hour
-        const r = await ctx.buffer(f.gtfs, { timeoutMs: 60e3 }).then(gtfsRoutes).catch(() => undefined);
+        const r = await ctx.buffer(fill(f.gtfs, ctx.secret), { timeoutMs: 60e3 }).then(gtfsRoutes).catch(() => undefined);
         routes = r ? { at: now, r } : { at: now - 23 * 3600e3, r: routes?.r ?? {} };
       }
+      if (f.agencies && !lines) { try { lines = bakedLines(JSON.parse(readFileSync(join(tilesDir(), 'shapes.json'), 'utf8'))); } catch { lines = []; } }
       const out: Entity[] = [];
       for (const v of d.vehicles) {
         if (!v.id || !inBounds(v.lat, v.lon, 0.05)) continue;
         const t = v.t ?? d.t ?? now; if (now - t > 10 * 60e3) continue;
-        const r = v.route ? routes?.r[v.route] : undefined, kind = kindOf(r?.type), rail = kind !== 'bus';
-        const short = r?.short ?? v.route ?? '', name = r?.name || short;
+        // a regional feed: ids read AGENCY:id, and only the agencies the city lists are kept
+        let ag: { name: string; lines?: string } | undefined, route = v.route, vid = v.id;
+        if (f.agencies) {
+          const code = (v.route || v.trip || '').split(':')[0]; ag = f.agencies[code]; if (!ag) continue;
+          route = v.route ? v.route.slice(code.length + 1) : undefined; vid = `${code}-${v.id}`;
+        }
+        const baked = ag && route ? lineFor(lines ?? [], ag.lines, route) : undefined;
+        const r = !ag && v.route ? routes?.r[v.route] : undefined;
+        const kind = baked ? KIND[baked.type] ?? 'bus' : kindOf(r?.type), rail = kind !== 'bus';
+        const short = baked?.short || r?.short || route || '', name = baked?.name || r?.name || short, agency = ag?.name ?? f.name;
         out.push({
-          id: `${id}:${v.id}`, kind, source: id, basis: 'observed', label: rail ? name || f.name : short ? `${short}` : f.name,
-          lat: v.lat, lon: v.lon, heading: v.bearing, speed: v.speed, t, expires: now + 90e3,
+          id: `${id}:${vid}`, kind, source: id, basis: 'observed', label: rail ? name || agency : short ? `${short}` : agency,
+          lat: v.lat, lon: v.lon, heading: v.bearing, speed: v.speed, t, expires: now + Math.max(90e3, every * 2.5),
           props: {
-            route: rail ? v.route : short || v.route, routeName: name || undefined, agency: f.name, vehicle: v.label ?? v.id, color: r?.color, trip: v.trip,
+            route: baked ? baked.key : rail ? route : short || route, routeName: name || undefined, agency, vehicle: v.label ?? v.id, color: baked?.color ?? r?.color, trip: v.trip,
             occupancy: v.occupancy == null ? undefined : OCC[v.occupancy]?.toLowerCase().replace(/_/g, ' '),
           },
         });

@@ -64,6 +64,35 @@
       ]
     ]
   },
+  "transit": [
+    {
+      "id": "511",
+      "name": "Bay Area transit",
+      "vehicles": "https://api.511.org/transit/vehiclepositions?api_key={API_511}&agency=RG",
+      "everyS": 62,
+      "agencies": {
+        "SF": {
+          "name": "Muni",
+          "lines": "San Francisco Municipal Transportation Agency"
+        },
+        "SC": {
+          "name": "VTA",
+          "lines": "VTA"
+        },
+        "AC": {
+          "name": "AC Transit",
+          "lines": "AC TRANSIT"
+        },
+        "CT": {
+          "name": "Caltrain",
+          "lines": "Caltrain"
+        },
+        "DE": {
+          "name": "Dumbarton Express"
+        }
+      }
+    }
+  ],
   "view": {
     "open": {
       "x": 0,
@@ -184,7 +213,7 @@
   ],
   "text": {
     "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions.",
-    "welcome": "Every plane and ship here is real and moving now."
+    "welcome": "Every plane and ship here is real and moving now, and Muni, VTA, AC Transit and Caltrain vehicles update about once a minute."
   },
   "by": {
     "name": "Andrew Huang",

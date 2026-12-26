@@ -41,8 +41,14 @@ export interface City {
    * Transit agencies that publish GTFS-realtime vehicle positions. Each becomes a feed named transit-<id>, with no code:
    * the engine reads `vehicles` every 15 seconds and `gtfs` (the agency's static GTFS zip) once a day for route names.
    * Each needs a source record of that name in the city's registry.
+   *
+   * A `{NAME}` in either address is filled from the server's environment (an API key kept in .env, never in this file);
+   * the feed waits, dormant, until NAME is set. `everyS` reads the vehicles less often, for a feed with a request limit.
+   * `agencies` is for a regional feed whose ids read AGENCY:id (511.org's): only the agencies listed are kept, each under
+   * its own name, and a vehicle rides the baked line of its agency whose route_id or short name is the route it reports.
+   * `lines` is that agency's name in its own GTFS (agency.txt), as tools/bake/shapes.py records it on the lines.
    */
-  transit?: { id: string; name: string; vehicles: string; gtfs?: string }[];
+  transit?: { id: string; name: string; vehicles: string; gtfs?: string; everyS?: number; agencies?: Record<string, { name: string; lines?: string }> }[];
   /**
    * How leaves and grass follow the year. "north" is a northern temperate city, tuned on Boston, and is what a city gets
    * when this is left out. "south" is the same calendar six months on. "evergreen" has no seasons: trees stay in leaf and
