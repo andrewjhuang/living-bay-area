@@ -433,9 +433,10 @@ def landmark(nm):
 
 def rnd01(x, n): return (math.sin(x * 12.9898 + n * 78.233) * 43758.5453) % 1.0
 class BMesh:
-    def __init__(s): s.p = []; s.a = []; s.i = []; s.n = 0
+    # q steps per meter; far tiles take Q / 2, since a 4 km tile's buildings reach past the 2048 m that Q leaves room for
+    def __init__(s, q=Q): s.p = []; s.a = []; s.i = []; s.n = 0; s.q = q
     def add(s, v, base, sty, rnd, idx, top, ox, on, tint=0):
-        q = np.empty((len(v), 4), 'i2'); q[:, 0] = np.clip(np.round((v[:, 0] - ox) * Q), -32767, 32767); q[:, 1] = np.clip(np.round(v[:, 2] * Q), -32767, 32767)
+        Q = s.q; q = np.empty((len(v), 4), 'i2'); q[:, 0] = np.clip(np.round((v[:, 0] - ox) * Q), -32767, 32767); q[:, 1] = np.clip(np.round(v[:, 2] * Q), -32767, 32767)
         q[:, 2] = np.clip(np.round(-(v[:, 1] - on) * Q), -32767, 32767); q[:, 3] = np.clip(np.round((v[:, 2] - base) * 8), -32767, 32767)
         a = np.tile(np.array([sty, int(rnd * 255), min(255, int(round(top - base))), tint], 'u1'), (len(v), 1))
         s.p.append(q); s.a.append(a); s.i.append(np.asarray(idx, 'i8').reshape(-1) + s.n); s.n += len(v)
@@ -668,7 +669,7 @@ if __name__ == '__main__':
                 if tn or ln: man['t'].append((tx, ty))
                 far[(math.floor(tx / 4), math.floor(ty / 4))] += keep
     for (tx, ty), items in far.items():
-        B = BMesh(); ox, on = tx * 4000 + 2000, ty * 4000 + 2000
+        B = BMesh(Q / 2); ox, on = tx * 4000 + 2000, ty * 4000 + 2000
         for v, z0, sty, r, i, top, a, tint in items: B.add(v, z0, sty, r, i, top, ox, on, tint)
         if B.n: write(f'{OUT}/l/{tx}_{ty}.bin', {}, B.secs()); man['l'].append((tx, ty)); tot['lv'] += B.n
     # A place always has buildings. Zero vertices means the Overture clip or the frame transform is
