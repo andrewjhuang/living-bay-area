@@ -152,6 +152,16 @@
       }
     ],
     [
+      "Stanford Main Quad",
+      {
+        "x": 20240,
+        "z": 39900,
+        "dist": 1500,
+        "az": 0,
+        "tilt": 55
+      }
+    ],
+    [
       "Downtown San Jose",
       {
         "x": 45190,
